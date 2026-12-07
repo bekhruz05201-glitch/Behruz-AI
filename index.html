@@ -18,12 +18,11 @@
             --cyan: #22d3ee;
             --indigo: #818cf8;
             --emerald: #34d399;
-            --rose: #fb7185;
             --text: #f1f5f9;
             --muted: #94a3b8;
         }
 
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -535,8 +534,8 @@
 </footer>
 
 <script>
-    const API_KEY = "AQ.Ab8RN6JLiqN_32cjzmYl5HuD4QRf8AN0hCtRXBYOZ5gGAD3RTw";
-    const MODEL_NAME = "gemini-3.5-flash-lite";
+    const WORKER_URL = "https://behruzai.bekhruz05201.workers.dev";
+    const MODEL_NAME = "gemini-2.5-flash";
 
     const chatBox = document.getElementById("chatBox");
     const userInput = document.getElementById("userInput");
@@ -760,31 +759,28 @@ Qat'iy qoidalar:
 5. Javobni ${level} tushuntir. Murakkab atamalarni oddiy tilda izohla, javobni tartibli, ravon va o‘zbek tilida yoz.`;
     }
 
-    async function callGeminiEndpoint(systemInstruction, contentsPayload, useSearch) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(API_KEY)}`;
+    async function callWorkerEndpoint(systemInstruction, contentsPayload) {
         const body = {
+            model: MODEL_NAME,
             systemInstruction: {
                 parts: [{ text: systemInstruction }]
             },
             contents: contentsPayload
         };
-        if (useSearch) {
-            body.tools = [{ google_search: {} }];
-        }
 
         const response = await fetchWithTimeout(
-            endpoint,
+            WORKER_URL,
             {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body)
             },
-            12000
+            15000
         );
 
         const data = await response.json();
         if (!response.ok || data.error) {
-            throw new Error(data.error?.message || `HTTP ${response.status}`);
+            throw new Error(data.error?.message || data.error || `HTTP ${response.status}`);
         }
 
         const parts = data?.candidates?.[0]?.content?.parts || [];
@@ -793,14 +789,6 @@ Qat'iy qoidalar:
             throw new Error("Bo‘sh javob");
         }
         return text;
-    }
-
-    async function requestGeminiWithFallback(systemInstruction, contentsPayload) {
-        try {
-            return await callGeminiEndpoint(systemInstruction, contentsPayload, true);
-        } catch (_) {
-            return await callGeminiEndpoint(systemInstruction, contentsPayload, false);
-        }
     }
 
     async function sendMessage() {
@@ -850,7 +838,7 @@ Qat'iy qoidalar:
 
             for (let attempt = 1; attempt <= 3; attempt++) {
                 try {
-                    replyText = await requestGeminiWithFallback(systemInstruction, contentsPayload);
+                    replyText = await callWorkerEndpoint(systemInstruction, contentsPayload);
                     break;
                 } catch (err) {
                     lastErrMessage = err?.message || "Noma'lum xatolik";
@@ -871,10 +859,10 @@ Qat'iy qoidalar:
                 conversationHistory.push({ role: "user", text: question });
                 conversationHistory.push({ role: "model", text: replyText });
             } else {
-                const friendlyFallback =
-                    `Hozir so‘rovni to‘liq yakunlashda vaqtinchalik uzilish bo‘ldi (${escapeHtml(lastErrMessage)}). ` +
-                    `Internet aloqasini tekshirib, savolni yana bir bor yuborib ko‘ring.`;
-                addMessageRow(friendlyFallback, "ai");
+                addMessageRow(
+                    `Xatolik (${escapeHtml(lastErrMessage)}). Worker’da \`GEMINI_API_KEY\` saqlanganini va \`Deploy\` bosilganini tekshiring.`,
+                    "ai"
+                );
             }
         } catch (_) {
             loading.row.remove();
