@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BEHRUZ AI — Aqlli Ustoz va Dasturchi Laboratoriyasi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-0: #05070d;
+            --bg-1: #0b101b;
+            --panel: rgba(14, 21, 36, 0.78);
+            --panel-strong: rgba(18, 27, 46, 0.94);
+            --line: rgba(125, 211, 252, 0.16);
+            --line-strong: rgba(56, 189, 248, 0.45);
+            --cyan: #22d3ee;
+            --indigo: #818cf8;
+            --emerald: #34d399;
+            --rose: #fb7185;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-0);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image:
+                linear-gradient(to right, rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(129, 140, 248, 0.035) 1px, transparent 1px),
+                radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.14), transparent 38%),
+                radial-gradient(circle at 88% 85%, rgba(129, 140, 248, 0.15), transparent 42%);
+            background-size: 44px 44px, 44px 44px, 100% 100%, 100% 100%;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(18px);
+            background: rgba(5, 7, 13, 0.82);
+            border-bottom: 1px solid var(--line);
+            padding: 14px 24px;
+        }
+
+        .topbar-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 14px;
+            color: #041016;
+            background: linear-gradient(135deg, var(--cyan), var(--indigo));
+            box-shadow: 0 0 24px rgba(34, 211, 238, 0.28);
+        }
+
+        .brand-title {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            color: var(--cyan);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            background: rgba(34, 211, 238, 0.08);
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            color: var(--emerald);
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.08);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+            animation: pulseDot 1.8s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.3); }
+        }
+
+        .ghost-btn {
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            padding: 7px 13px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .ghost-btn:hover {
+            border-color: var(--line-strong);
+            background: rgba(34, 211, 238, 0.08);
+        }
+
+        .workspace {
+            max-width: 1040px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 22px 20px 26px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .hero-strip {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 18px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-strip::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--indigo), transparent);
+        }
+
+        .hero-strip h1 {
+            font-size: clamp(21px, 3.2vw, 28px);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .hero-strip h1 span {
+            background: linear-gradient(90deg, var(--cyan), var(--indigo));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-strip p {
+            color: var(--muted);
+            font-size: 13.5px;
+            margin-top: 4px;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            font-family: inherit;
+            font-size: 12.5px;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--line);
+            padding: 7px 13px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .chip:hover {
+            color: #fff;
+            border-color: var(--cyan);
+            background: rgba(34, 211, 238, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .stream {
+            flex: 1;
+            min-height: 360px;
+            max-height: 56vh;
+            overflow-y: auto;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-behavior: smooth;
+        }
+
+        .row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 86%;
+            animation: fadeIn 0.22s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .row.user {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .row.ai {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bubble {
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 14.5px;
+            line-height: 1.68;
+            word-break: break-word;
+        }
+
+        .row.user .bubble {
+            background: linear-gradient(135deg, var(--cyan), var(--indigo));
+            color: #050811;
+            font-weight: 600;
+            border-bottom-right-radius: 5px;
+        }
+
+        .row.ai .bubble {
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+            color: var(--text);
+            border-bottom-left-radius: 5px;
+        }
+
+        .bubble strong {
+            color: var(--cyan);
+        }
+
+        .bubble .heading-line {
+            display: block;
+            margin: 10px 0 4px;
+            font-weight: 700;
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .bubble pre {
+            margin: 10px 0;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #04070e;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #e2e8f0;
+        }
+
+        .bubble code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(34, 211, 238, 0.1);
+            color: var(--cyan);
+        }
+
+        .bubble pre code {
+            padding: 0;
+            background: none;
+            color: inherit;
+        }
+
+        .copy-mini {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 2px 8px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .copy-mini:hover {
+            color: var(--cyan);
+            border-color: var(--line);
+            background: rgba(34, 211, 238, 0.06);
+        }
+
+        .typing-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--cyan);
+            animation: bounceDot 1.2s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+        @keyframes bounceDot {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+            40% { transform: translateY(-5px); opacity: 1; }
+        }
+
+        .composer {
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        }
+
+        .composer:focus-within {
+            border-color: var(--line-strong);
+        }
+
+        .level-picker {
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text);
+            background: var(--bg-1);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 10px 12px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .prompt-input {
+            flex: 1;
+            font-family: inherit;
+            font-size: 14.5px;
+            color: var(--text);
+            background: transparent;
+            border: none;
+            padding: 10px 8px;
+            outline: none;
+        }
+
+        .prompt-input::placeholder {
+            color: var(--muted);
+        }
+
+        .run-btn {
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #041016;
+            background: linear-gradient(135deg, var(--cyan), var(--indigo));
+            border: none;
+            border-radius: 14px;
+            padding: 11px 22px;
+            cursor: pointer;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .run-btn:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .run-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .foot {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            padding: 4px 12px 14px;
+        }
+
+        .foot strong {
+            color: #cbd5e1;
+        }
+
+        @media (max-width: 680px) {
+            .row { max-width: 94%; }
+            .composer { flex-wrap: wrap; }
+            .level-picker { width: 100%; }
+            .run-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <div class="brand-mark">BA</div>
+            <div>
+                <div class="brand-title">
+                    <span>BEHRUZ AI</span>
+                    <span class="brand-tag">LAB v3.6</span>
+                </div>
+                <div class="brand-sub">Dasturchi Behruz aka loyihasi • Tayyor ishlaydigan aqlli yordamchi</div>
+            </div>
+        </div>
+        <div class="top-actions">
+            <span class="live-pill"><span class="live-dot"></span>Tayyor va faol</span>
+            <button class="ghost-btn" type="button" onclick="clearChat()">Tozalash</button>
+        </div>
+    </div>
+</header>
+
+<main class="workspace">
+    <section class="hero-strip">
+        <div>
+            <h1>Istalgan savolga <span>aniq, silliq va ishonchli</span> javob</h1>
+            <p>Dars mavzulari, misollar, dasturlash, vaqt yoki ob-havo — kirgan zahoti yozib ishlatavering.</p>
+        </div>
+
+        <div class="chips">
+            <button class="chip" type="button" onclick="askQuick('Seni kim yaratgan?')">🤖 Seni kim yaratgan?</button>
+            <button class="chip" type="button" onclick="askQuick('Samarqandda hozir ob-havo qanday?')">🌡️ Ob-havo</button>
+            <button class="chip" type="button" onclick="askQuick('Hozir soat necha va bugun qanday kun?')">🕒 Vaqt va sana</button>
+            <button class="chip" type="button" onclick="askQuick('Ingliz tilida in, at va on predloglarini sodda misollar bilan tushuntir')">🇬🇧 in / at / on qoidasi</button>
+            <button class="chip" type="button" onclick="askQuick('Kvadrat tenglamani 1 ta misol bilan bosqichma-bosqich yechib ko‘rsat')">🧮 Kvadrat tenglama</button>
+        </div>
+    </section>
+
+    <section class="stream" id="chatBox" aria-live="polite"></section>
+
+    <div class="composer">
+        <select class="level-picker" id="levelSelect" title="Tushuntirish darajasi">
+            <option value="juda sodda, kundalik hayotiy misollar bilan, qiynalmay tushuniladigan uslubda">⚡ Sodda va hayotiy</option>
+            <option value="maktab va o‘quv dasturiga mos, qoidasi va aniq misollari bilan">📘 Darslik uslubida</option>
+            <option value="qisqa, aniq punktlar bilan va oxirida 2 ta mustahkamlovchi savol bilan">🎯 Qisqa konspekt + Savol</option>
+        </select>
+
+        <input
+            type="text"
+            class="prompt-input"
+            id="userInput"
+            placeholder="Savol, mavzu, kod yoki shahar yozing..."
+            autocomplete="off"
+            onkeydown="if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"
+        >
+
+        <button class="run-btn" type="button" id="sendBtn" onclick="sendMessage()">Yuborish</button>
+    </div>
+</main>
+
+<footer class="foot">
+    Yaratuvchi: <strong>Behruz aka</strong> • BEHRUZ AI Educational Engine
+</footer>
+
+<script>
+    const API_KEY = "AQ.Ab8RN6K_cMIoTYF5oltl3ptocsCipwwEUVrrozcJipPCvX-D3g";
+    const MODEL_NAME = "gemini-3.5-flash-lite";
+
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    let conversationHistory = [];
+    let isGenerating = false;
+
+    const INITIAL_GREETING =
+        "Assalomu alaykum! Men **BEHRUZ AI** — dasturchi **Behruz aka** yaratgan aqlli yordamchiman. " +
+        "Qaysi mavzu, misol, kod, vaqt yoki ob-havo bo‘yicha yordam kerak? Bemalol yozavering.";
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function formatMarkdownSafe(rawText) {
+        const codeBlocks = [];
+        let working = String(rawText).replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+            const idx = codeBlocks.length;
+            const safeLang = escapeHtml(lang || "code");
+            const safeCode = escapeHtml(code.trim());
+            codeBlocks.push(`<pre><code data-lang="${safeLang}">${safeCode}</code></pre>`);
+            return `@@CODEBLOCK_${idx}@@`;
+        });
+
+        working = escapeHtml(working);
+
+        working = working
+            .replace(/^###\s+(.*)$/gm, '<span class="heading-line">$1</span>')
+            .replace(/^##\s+(.*)$/gm, '<span class="heading-line">$1</span>')
+            .replace(/^---$/gm, '<hr style="border:none;border-top:1px solid rgba(148,163,184,0.2);margin:10px 0;">')
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+            .replace(/\n/g, "<br>");
+
+        working = working.replace(/@@CODEBLOCK_(\d+)@@/g, (_, i) => codeBlocks[Number(i)] || "");
+        return working;
+    }
+
+    function addMessageRow(text, sender, rawForCopy = "") {
+        const row = document.createElement("div");
+        row.className = `row ${sender}`;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = sender === "user" ? "SIZ" : "BEHRUZ AI";
+
+        if (sender === "ai" && rawForCopy) {
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "copy-mini";
+            copyBtn.textContent = "Nusxa";
+            copyBtn.onclick = () => {
+                navigator.clipboard.writeText(rawForCopy).then(() => {
+                    copyBtn.textContent = "Nusxalandi";
+                    setTimeout(() => { copyBtn.textContent = "Nusxa"; }, 1400);
+                }).catch(() => {});
+            };
+            meta.appendChild(copyBtn);
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.innerHTML = sender === "ai" ? formatMarkdownSafe(text) : escapeHtml(text).replace(/\n/g, "<br>");
+
+        row.appendChild(meta);
+        row.appendChild(bubble);
+        chatBox.appendChild(row);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        return { row, meta, bubble };
+    }
+
+    function addLoadingRow() {
+        const row = document.createElement("div");
+        row.className = "row ai";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = "BEHRUZ AI";
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.innerHTML = `<span class="typing-dots"><span></span><span></span><span></span></span> Javob tayyorlanmoqda...`;
+
+        row.appendChild(meta);
+        row.appendChild(bubble);
+        chatBox.appendChild(row);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        return { row, meta, bubble };
+    }
+
+    function clearChat() {
+        if (isGenerating) return;
+        conversationHistory = [];
+        chatBox.innerHTML = "";
+        addMessageRow(INITIAL_GREETING, "ai");
+    }
+
+    function askQuick(text) {
+        if (isGenerating) return;
+        userInput.value = text;
+        sendMessage();
+    }
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function getLocalTimeContext() {
+        const now = new Date();
+        const formattedDate = now.toLocaleDateString("uz-UZ", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+        const formattedTime = now.toLocaleTimeString("uz-UZ", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+        return `Joriy mahalliy sana va vaqt: ${formattedDate}, soat ${formattedTime}.`;
+    }
+
+    function isWeatherQuery(q) {
+        return /(gradus|ob-havo|ob havo|havo harorati|harorat|issiqmi|sovuqlik|sovuqmi|yomgir|yog'ingarchilik|weather)/i.test(q);
+    }
+
+    function extractCityFromQuery(q) {
+        const knownCities = [
+            "samarqand", "toshkent", "buxoro", "xiva", "urganch", "nukus",
+            "andijon", "farg'ona", "fargona", "namangan", "qarshi", "termiz",
+            "jizzax", "navoiy", "guliston", "qo'qon", "qoqon", "marg'ilon",
+            "moskva", "london", "dubay", "istanbul", "seul", "nyu-york"
+        ];
+        const lower = q.toLowerCase();
+        for (const city of knownCities) {
+            if (lower.includes(city)) {
+                return city.charAt(0).toUpperCase() + city.slice(1);
+            }
+        }
+        return "Samarqand";
+    }
+
+    function describeWeatherCode(code) {
+        const map = {
+            0: "ochiq, quyoshli",
+            1: "asosan ochiq",
+            2: "qisman bulutli",
+            3: "bulutli",
+            45: "tumanli",
+            48: "qirovli tuman",
+            51: "yengil mayda yomg‘ir",
+            53: "mayda yomg‘ir",
+            61: "yomg‘irli",
+            63: "o‘rtacha yomg‘ir",
+            65: "kuchli yomg‘ir",
+            71: "yengil qor",
+            73: "qor yog‘moqda",
+            75: "kuchli qor",
+            80: "qisqa muddatli yomg‘ir",
+            95: "momaqaldiroqli"
+        };
+        return map[code] || "o‘zgaruvchan";
+    }
+
+    async function fetchWeatherSummary(question) {
+        try {
+            const city = extractCityFromQuery(question);
+            const geoRes = await fetchWithTimeout(
+                `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`,
+                {},
+                5000
+            );
+            const geoData = await geoRes.json();
+            const place = geoData?.results?.[0];
+            if (!place) return null;
+
+            const wRes = await fetchWithTimeout(
+                `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m`,
+                {},
+                5000
+            );
+            const wData = await wRes.json();
+            const cur = wData?.current;
+            if (!cur || typeof cur.temperature_2m !== "number") return null;
+
+            const desc = describeWeatherCode(cur.weather_code);
+            const displayName = place.name || city;
+            return `Jonli ob-havo ma'lumoti (${displayName}): harorat ${Math.round(cur.temperature_2m)}°C (his etilishi ${Math.round(cur.apparent_temperature)}°C), holat — ${desc}, shamol tezligi ${Math.round(cur.wind_speed_10m)} km/soat.`;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function buildSystemInstruction(level, liveContextText) {
+        return `Sen "BEHRUZ AI" nomli aqlli, ishonchli va har qanday savolga o‘zini yo‘qotmay javob beradigan yordamchisisan. Seni dasturchi Behruz aka yaratgan.
+
+${liveContextText}
+
+Qat'iy qoidalar:
+1. Agar foydalanuvchi "Seni kim yaratgan?", "Kim yasagan?", "Yaratuvching kim?" yoki "Kimsan?" kabi savol bersa, faqat "Meni dasturchi Behruz aka yaratgan!" deb aniq javob ber. Boshqa hech qanday savolda Behruz akani o‘zingdan qo‘shib aralashtirma.
+2. Suhbat tarixini doimiy inobatga ol. Agar foydalanuvchi "u", "uni", "uning", "yana", "davom et" deb oldingi mavzu yoki shaxs haqida so‘rasa, avvalgi xabarlardagi aniq mavzu yoki shaxsga mos javob ber.
+3. Agar foydalanuvchi soat, sana, kun yoki ob-havo/gradus haqida so‘rasa, yuqoridagi jonli ma'lumotga tayanib aniq va tabiiy javob ber. Agar ob-havo ma'lumoti vaqtincha kelmagan bo‘lsa, buni sokin va tabiiy tushuntir, savolni chala tashlama.
+4. Qanday savol berilsa ham (oddiy, qiyin, g‘alati yoki hazilomuz), hech qachon uzilib qolma, "esingdan chiqdi shekilli" dema, odobli, aniq va foydali javob ber.
+5. Javobni ${level} tushuntir. Murakkab atamalarni oddiy tilda izohla, javobni tartibli, ravon va o‘zbek tilida yoz.`;
+    }
+
+    async function callGeminiEndpoint(systemInstruction, contentsPayload, useSearch) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(API_KEY)}`;
+        const body = {
+            systemInstruction: {
+                parts: [{ text: systemInstruction }]
+            },
+            contents: contentsPayload
+        };
+        if (useSearch) {
+            body.tools = [{ google_search: {} }];
+        }
+
+        const response = await fetchWithTimeout(
+            endpoint,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            },
+            12000
+        );
+
+        const data = await response.json();
+        if (!response.ok || data.error) {
+            throw new Error(data.error?.message || `HTTP ${response.status}`);
+        }
+
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const text = parts.map((p) => p.text || "").join("\n").trim();
+        if (!text) {
+            throw new Error("Bo‘sh javob");
+        }
+        return text;
+    }
+
+    async function requestGeminiWithFallback(systemInstruction, contentsPayload) {
+        try {
+            return await callGeminiEndpoint(systemInstruction, contentsPayload, true);
+        } catch (_) {
+            return await callGeminiEndpoint(systemInstruction, contentsPayload, false);
+        }
+    }
+
+    async function sendMessage() {
+        if (isGenerating) return;
+
+        const question = userInput.value.trim();
+        const level = document.getElementById("levelSelect").value;
+
+        if (!question) {
+            userInput.focus();
+            return;
+        }
+
+        isGenerating = true;
+        sendBtn.disabled = true;
+        userInput.value = "";
+
+        addMessageRow(question, "user");
+        const loading = addLoadingRow();
+
+        const contextParts = [getLocalTimeContext()];
+        if (isWeatherQuery(question)) {
+            loading.bubble.innerHTML = `<span class="typing-dots"><span></span><span></span><span></span></span> Ob-havo ma'lumoti tekshirilmoqda...`;
+            const weatherInfo = await fetchWeatherSummary(question);
+            if (weatherInfo) {
+                contextParts.push(weatherInfo);
+            }
+        }
+
+        const systemInstruction = buildSystemInstruction(level, contextParts.join("\n"));
+        const recentHistory = conversationHistory.slice(-10).map((item) => ({
+            role: item.role,
+            parts: [{ text: item.text }]
+        }));
+
+        const contentsPayload = [
+            ...recentHistory,
+            {
+                role: "user",
+                parts: [{ text: question }]
+            }
+        ];
+
+        try {
+            let replyText = null;
+            let lastErrMessage = "";
+
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                try {
+                    replyText = await requestGeminiWithFallback(systemInstruction, contentsPayload);
+                    break;
+                } catch (err) {
+                    lastErrMessage = err?.message || "Noma'lum xatolik";
+                    const isTransient = /high demand|overloaded|try again|unavailable|429|503|abort/i.test(lastErrMessage);
+                    if (attempt < 3 && isTransient) {
+                        loading.bubble.innerHTML = `<span class="typing-dots"><span></span><span></span><span></span></span> Server band, qayta urinyapman (${attempt}/3)...`;
+                        await sleep(1200 * attempt);
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            loading.row.remove();
+
+            if (replyText) {
+                addMessageRow(replyText, "ai", replyText);
+                conversationHistory.push({ role: "user", text: question });
+                conversationHistory.push({ role: "model", text: replyText });
+            } else {
+                const friendlyFallback =
+                    `Hozir so‘rovni to‘liq yakunlashda vaqtinchalik uzilish bo‘ldi (${escapeHtml(lastErrMessage)}). ` +
+                    `Internet aloqasini tekshirib, savolni yana bir bor yuborib ko‘ring.`;
+                addMessageRow(friendlyFallback, "ai");
+            }
+        } catch (_) {
+            loading.row.remove();
+            addMessageRow(
+                "Tarmoq ulanishida vaqtinchalik muammo yuz berdi. Internet aloqasini tekshirib, qayta yuborib ko‘ring.",
+                "ai"
+            );
+        } finally {
+            isGenerating = false;
+            sendBtn.disabled = false;
+            chatBox.scrollTop = chatBox.scrollHeight;
+            userInput.focus();
+        }
+    }
+
+    addMessageRow(INITIAL_GREETING, "ai");
+</script>
+
+</body>
+</html>
